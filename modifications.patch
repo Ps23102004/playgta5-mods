@@ -1,0 +1,23 @@
+diff --git a/serve_local.py b/serve_local.py
+index c7daa84..541f3bc 100644
+--- a/serve_local.py
++++ b/serve_local.py
+@@ -1,5 +1,5 @@
+ """Local mirror server: isolation headers, byte ranges, and engine batch I/O."""
+-import argparse, gzip, io, json, mimetypes, re, webbrowser
++import argparse, gzip, io, json, mimetypes, re, signal, sys, webbrowser
+ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+ from pathlib import Path
+ from urllib.parse import urlsplit, unquote, parse_qs
+@@ -170,9 +170,10 @@ if __name__ == '__main__':
+     print('Local mirror: %s (Ctrl+C to stop)' % address, flush=True)
+     if options.open:
+         webbrowser.open(address + '__support/')
++    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+     try:
+         server.serve_forever()
+-    except KeyboardInterrupt:
++    except (KeyboardInterrupt, SystemExit):
+         pass
+     finally:
+         server.server_close()
